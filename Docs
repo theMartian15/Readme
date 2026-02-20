@@ -1,0 +1,250 @@
+
+1️⃣ First: What is the REAL problem you are solving?
+Current manual workflow (today)
+A Data Architect:
+Receives a presentation (PPT) describing:
+A new project
+Or a change (tool migration, budget constraint, architecture shift, etc.)
+Spends 1–2 hours to:
+Understand context
+Understand business process
+Identify jargons / keywords
+Map it to an existing business process in Abacus
+Or create a new entry if nothing matches
+Updates:
+Business Process Catalogue
+Architecture documentation
+ITVC / approval readiness
+Your task as an intern
+👉 Automate this thinking process using AI
+Specifically:
+Reduce manual analysis time
+Assist (not replace) the Data Architect
+Provide recommendations, not final decisions
+This is decision-support automation, not blind automation.
+
+
+2️⃣ What exactly should the AI do?
+Let’s break it into clear responsibilities
+AI SHOULD:
+✔ Read & understand PPT content
+✔ Extract business context ✔ Extract business jargons ✔ Identify impacted business processes ✔ Search existing Abacus catalogue ✔ Suggest:
+Best matching existing process(es)
+Or recommend creating a new one ✔ Highlight what changed vs existing process
+AI SHOULD NOT:
+❌ Auto-approve changes
+❌ Modify production data directly
+❌ Replace architect judgment
+
+3️⃣ High-level Automation Flow (End-to-End)
+Here’s the logical pipeline you are building:
+Copy code
+
+PPT / Document
+     ↓
+Text Extraction
+     ↓
+Context Understanding
+     ↓
+Jargon Extraction
+     ↓
+Business Process Identification
+     ↓
+Database Search (Abacus)
+     ↓
+Similarity Scoring
+     ↓
+Recommendation Output
+
+4️⃣ AI Agent Breakdown (Very Important)
+You should NOT build one big AI.
+You should build multiple AI agents, each with a clear role.
+🔹 Agent 1: Document Understanding Agent
+Input: PPT / PDF
+Output:
+Project name
+Objective
+Change type (new / modification / migration)
+Impacted areas (data, app, infra, reporting)
+Tech ideas:
+PPT → text extraction
+Chunking slides
+LLM summarization per section
+🔹 Agent 2: Jargon & Keyword Extraction Agent
+Input: Cleaned text
+Output:
+Business jargons
+Tools
+Systems
+Process names
+Domain terms (finance, reporting, cashflow, etc.)
+Example output:
+JSON
+Copy code
+{
+  "jargons": [
+    "cash flow reporting",
+    "ITVC",
+    "enterprise architecture",
+    "data assessment",
+    "readiness assessment",
+    "Golden App",
+    "APM"
+  ]
+}
+🔹 Agent 3: Business Process Mapping Agent
+Input: Jargons + context
+Task:
+Understand what business process this belongs to
+Normalize terms (synonyms)
+Example:
+Copy code
+
+"cash flow reporting" ≈ "liquidity reporting"
+"data assessment" ≈ "data readiness evaluation"
+🔹 Agent 4: Abacus Search & Similarity Agent
+Input: Normalized jargons
+Task:
+Query SQL database
+Use:
+Keyword match
+Semantic similarity (embeddings later)
+Output:
+JSON
+Copy code
+[
+  {
+    "process_id": "BP_1021",
+    "name": "Cash Flow Reporting",
+    "similarity_score": 0.87
+  },
+  {
+    "process_id": "BP_0891",
+    "name": "Liquidity Risk Reporting",
+    "similarity_score": 0.72
+  }
+]
+🔹 Agent 5: Recommendation Agent
+Task:
+Decide:
+Append to existing process
+OR create new process
+Explain WHY
+Output example:
+JSON
+Copy code
+{
+  "recommendation": "Append to existing process",
+  "process_id": "BP_1021",
+  "reason": "85% overlap in reporting scope, data entities, and tooling"
+}
+
+5️⃣ How should data exist in the database (CRITICAL)
+If the database is not AI-friendly, AI will fail.
+✅ Minimum required tables (simplified)
+1️⃣ Business Process Table
+Copy code
+
+business_process
+---------------
+process_id (PK)
+process_name
+description
+domain
+owner
+created_date
+last_updated
+2️⃣ Jargon / Keyword Table
+Copy code
+
+process_keywords
+----------------
+keyword_id (PK)
+process_id (FK)
+keyword
+keyword_type (business / technical / reporting)
+3️⃣ Tool / Application Mapping
+Copy code
+
+process_tools
+-------------
+tool_id (PK)
+process_id (FK)
+tool_name
+tool_category
+4️⃣ Change History Table
+Copy code
+
+process_changes
+---------------
+change_id (PK)
+process_id (FK)
+change_type
+change_reason
+date
+5️⃣ Optional (VERY POWERFUL): Embeddings Table
+Copy code
+
+process_embeddings
+------------------
+process_id (FK)
+embedding_vector
+This enables semantic search, not just keyword search.
+6️⃣ How AI accesses this data
+Phase 1 (Simple – Internship scope)
+SQL keyword search
+LIKE queries
+Weighted scoring
+Phase 2 (Advanced)
+Vector similarity
+LLM + SQL hybrid
+RAG (Retrieval Augmented Generation)
+7️⃣ What should the final output look like?
+DO NOT over-engineer UI.
+Start with a structured report.
+Example:
+JSON
+Copy code
+{
+  "project_summary": "...",
+  "identified_jargons": [...],
+  "impacted_domain": "Reporting",
+  "matched_processes": [...],
+  "recommended_action": "...",
+  "confidence_score": 0.82
+}
+This can later become:
+A dashboard
+A SharePoint upload
+An architecture review input
+8️⃣ VERY IMPORTANT: Questions to ask your mentor
+These questions will make you look sharp and serious 👇
+About Scope
+❓ Is the AI expected to only recommend, or also auto-update Abacus?
+❓ Should this support only PPTs, or PDFs / Word docs too?
+About Data
+❓ Can I see the Abacus database schema?
+❓ Is there already a keyword or tagging system in Abacus?
+❓ How are synonyms currently handled (if at all)?
+About Accuracy & Risk
+❓ What is considered an acceptable confidence level?
+❓ Who makes the final decision if AI suggests wrong mapping?
+About Constraints
+❓ Any tools or libraries that are NOT allowed?
+❓ Cloud vs on-prem constraints?
+About Success Metrics
+❓ Is success measured by time saved, accuracy, or adoption by architects?
+9️⃣ How this helps YOU (career-wise)
+This project shows:
+Enterprise architecture understanding
+AI + SQL + business alignment
+Decision-support system design
+Not just coding, but thinking like an architect
+This is VERY strong for a resume.
+🔚 Next step (recommended)
+If you want, next I can:
+Help you draw a system architecture diagram
+Help you write a proper intern project problem statement
+Help you design SQL schema properly
+Help you convert this into a PoC plan (2–4 weeks)
+Just tell me what you want to do next 👍
